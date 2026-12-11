@@ -54,6 +54,14 @@
       "selectText": {
         "enterSearchKey": "Enter search term",
         "searchKeyTitle": "Custom search terms for text selection"
+      },
+      "monkey": {
+        "title": "NZB Monkey adapter",
+        "description": "Resolve complete NZBLNK links through NZB Monkey before normal search engines. Settings remain only on this device.",
+        "enabled": "Use NZB Monkey",
+        "url": "Adapter URL",
+        "token": "Adapter token",
+        "tokenPlaceholder": "Bearer token (stored locally only)"
       }
     },
     "nzbFileTargets": {
@@ -452,6 +460,7 @@
     "invalidNzblnkLink": "invalid NZBLNK",
     "settingsWereNotPreserved": "Not all settings from the previous version could be migrated and there are new options.",
     "hostPermissionsRequired": "NZBDonkey requires permission to access all websites in order to function properly",
-    "settingsMigrationError": "the migration of the settings has failed"
+    "settingsMigrationError": "the migration of the settings has failed",
+    "monkeyMissingGroupOrDate": "NZB Monkey requires NZBLNK parameters g and d; no normal search was started."
   }
 }

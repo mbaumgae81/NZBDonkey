@@ -54,6 +54,14 @@
       "selectText": {
         "enterSearchKey": "Suchbegriff eingeben",
         "searchKeyTitle": "Benutzerdefinierte Suchbegriffe für die Textauswahl"
+      },
+      "monkey": {
+        "title": "NZB-Monkey-Adapter",
+        "description": "Vollständige NZBLNK-Links vor den normalen Suchmaschinen über NZB Monkey auflösen. Die Einstellungen bleiben nur auf diesem Gerät.",
+        "enabled": "NZB Monkey verwenden",
+        "url": "Adapter-URL",
+        "token": "Adapter-Token",
+        "tokenPlaceholder": "Bearer-Token (nur lokal gespeichert)"
       }
     },
     "nzbFileTargets": {
@@ -452,6 +460,7 @@
     "invalidNzblnkLink": "ungültiger NZBLNK",
     "settingsWereNotPreserved": "Es konnten nicht alle Einstellungen der vorherigen Version migriert werden und es gibt neue Optionen",
     "hostPermissionsRequired": "NZBDonkey benötigt die Berechtigung, auf alle Webseiten zugreifen zu dürfen, um ordnungsgemäss zu funktionieren.",
-    "settingsMigrationError": "die Migration der Einstellungen ist fehlgeschlagen"
+    "settingsMigrationError": "die Migration der Einstellungen ist fehlgeschlagen",
+    "monkeyMissingGroupOrDate": "NZB Monkey benötigt die NZBLNK-Parameter g und d; keine normale Suche wurde gestartet."
   }
 }

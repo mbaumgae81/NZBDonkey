@@ -1,4 +1,3 @@
-import { OutputBundle, OutputOptions } from 'rollup'
 import { PluginOption } from 'vite'
 
 function strToUtf8(str: string) {
@@ -11,7 +10,7 @@ function strToUtf8(str: string) {
 export default function toUtf8(): PluginOption {
   return {
     name: 'to-utf8',
-    generateBundle(options: OutputOptions, bundle: OutputBundle) {
+    generateBundle(_options, bundle) {
       // Iterate through each asset in the bundle
       for (const fileName in bundle) {
         if (bundle[fileName].type === 'chunk') {

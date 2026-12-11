@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, Fieldset, Select, ToggleSwitch } from 'primevue'
+import { Button, Fieldset, InputText, Select, ToggleSwitch } from 'primevue'
 import { useConfirm } from 'primevue/useconfirm'
 import { Ref, ref } from 'vue'
 
@@ -7,10 +7,12 @@ import { i18n } from '#i18n'
 import TagInput from '@/components/inputs/tagInput.vue'
 import LogDialog from '@/components/logger/logDialog.vue'
 import { Settings as GeneralSettings, useSettings as useGeneralSettings } from '@/services/general'
+import { Settings as MonkeySettings, useSettings as useMonkeySettings } from '@/services/monkey'
 import debugLogger from '@/services/logger/debugLogger'
 import nzbLogger from '@/services/logger/nzbLogger'
 
 const settings: Ref<GeneralSettings> = await useGeneralSettings()
+const monkeySettings: Ref<MonkeySettings> = await useMonkeySettings()
 
 const logType = ref('')
 
@@ -69,6 +71,27 @@ const confirmDelete = (logType: 'nzb' | 'debug'): void => {
         <label class="label-text pl-4">
           {{ i18n.t('settings.general.catchLinks.description') }}
         </label>
+      </div>
+    </Fieldset>
+  </div>
+  <div class="mb-4">
+    <Fieldset :legend="i18n.t('settings.general.monkey.title')">
+      <div class="flex items-center mb-4">
+        <ToggleSwitch v-model="monkeySettings.enabled" />
+        <label class="label-text pl-4">{{ i18n.t('settings.general.monkey.enabled') }}</label>
+      </div>
+      <p class="label-text mb-4">{{ i18n.t('settings.general.monkey.description') }}</p>
+      <div class="flex flex-col gap-2">
+        <label for="monkey-url">{{ i18n.t('settings.general.monkey.url') }}</label>
+        <InputText id="monkey-url" v-model="monkeySettings.adapterURL" autocomplete="url" placeholder="https://nzb-monkey.example" />
+        <label for="monkey-token">{{ i18n.t('settings.general.monkey.token') }}</label>
+        <InputText
+          id="monkey-token"
+          v-model="monkeySettings.token"
+          type="password"
+          autocomplete="off"
+          :placeholder="i18n.t('settings.general.monkey.tokenPlaceholder')"
+        />
       </div>
     </Fieldset>
   </div>

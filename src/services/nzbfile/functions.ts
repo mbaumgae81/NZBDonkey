@@ -5,11 +5,11 @@ import { browser, Browser } from '#imports'
 import log from '@/services/logger/debugLogger'
 import { openPopupWindow } from '@/utils/popupWindowUtilities'
 
-export function analyseNzbLink(link: string): { h: string; t: string; p: string } {
+export function analyseNzbLink(link: string): { h: string; t: string; p: string; g: string; d: string } {
   if (!link || !/^nzblnk/i.test(link)) {
     throw new Error(i18n.t('errors.invalidNzblnkLink'))
   }
-  const nzblnkParameters: { h: string; t: string; p: string } = { h: '', t: '', p: '' }
+  const nzblnkParameters: { h: string; t: string; p: string; g: string; d: string } = { h: '', t: '', p: '', g: '', d: '' }
   const matches = [...link.matchAll(/(?:[&?](?:amp;)*([htpgd])=([^&]+))/gi)]
   matches.forEach(([, key, value]) => {
     if (key in nzblnkParameters) {
