@@ -35,6 +35,7 @@ const colors = {
   initiated: 'var(--p-primary-600)',
   pending: 'var(--p-primary-600)',
   searching: 'var(--p-primary-600)',
+  queued: 'var(--p-primary-600)',
   fetched: 'var(--p-primary-600)',
   success: 'var(--p-green-600)',
   warn: 'var(--p-amber-800)',
@@ -46,6 +47,7 @@ const severities = {
   initiated: 'primary',
   pending: 'primary',
   searching: 'primary',
+  queued: 'primary',
   fetched: 'primary',
   success: 'success',
   warn: 'warn',
@@ -56,6 +58,7 @@ const severities = {
 const statuses = {
   initiated: i18n.t('common.initiated'),
   searching: i18n.t('common.searching'),
+  queued: i18n.t('common.queued'),
   fetched: i18n.t('common.fetched'),
   success: i18n.t('common.success'),
   warn: i18n.t('common.warn'),

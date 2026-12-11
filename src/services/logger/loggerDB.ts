@@ -81,7 +81,7 @@ export interface NzbLogProtocolMap {
   nzbLoggerClear(): void
 }
 
-export type NZBStatus = 'initiated' | 'searching' | 'fetched' | 'error' | 'warn' | 'success'
+export type NZBStatus = 'initiated' | 'searching' | 'queued' | 'fetched' | 'error' | 'warn' | 'success'
 export type Target = {
   name: string
   category?: string

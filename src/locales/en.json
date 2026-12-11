@@ -57,7 +57,7 @@
       },
       "monkey": {
         "title": "NZB Monkey adapter",
-        "description": "Resolve complete NZBLNK links through NZB Monkey before normal search engines. Settings remain only on this device.",
+        "description": "Queue complete NZBLNK links with the server-managed NZB Monkey/SABnzbd queue. Watch progress in the server queue dashboard; no SABnzbd target needs to be configured in NZBDonkey for this mode. Settings remain only on this device.",
         "enabled": "Use NZB Monkey",
         "url": "Adapter URL",
         "token": "Adapter token",
@@ -339,6 +339,7 @@
     "status": "Status",
     "searchEngine": "Search engine",
     "initiated": "NZBDonkey initiated",
+    "queued": "Queued on server",
     "searching": "Searching",
     "fetched": "NZB file fetched",
     "success": "Success",
@@ -421,7 +422,9 @@
   "nzbsearch": {
     "searchNzb": "Search for NZB file",
     "success": "searching for header \"$1\" was successful",
-    "searching": "Searching for header \"$1\""
+    "searching": "Searching for header \"$1\"",
+    "monkeyQueued": "Accepted by the NZB Monkey server queue (state: $1).",
+    "monkeyQueuedDuplicate": "Already accepted by the NZB Monkey server queue (state: $1)."
   },
   "logger": {
     "loadingLogs": "Loading log.",
@@ -460,7 +463,6 @@
     "invalidNzblnkLink": "invalid NZBLNK",
     "settingsWereNotPreserved": "Not all settings from the previous version could be migrated and there are new options.",
     "hostPermissionsRequired": "NZBDonkey requires permission to access all websites in order to function properly",
-    "settingsMigrationError": "the migration of the settings has failed",
-    "monkeyMissingGroupOrDate": "NZB Monkey requires NZBLNK parameters g and d; no normal search was started."
+    "settingsMigrationError": "the migration of the settings has failed"
   }
 }

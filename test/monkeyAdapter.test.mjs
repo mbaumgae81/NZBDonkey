@@ -1,81 +1,80 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
-import { fetchMonkeyNzb, safeAdapterFilename } from '../src/services/nzbfile/monkeyAdapter.ts'
+import { enqueueMonkeyNzb, normalizeMonkeyToken } from '../src/services/nzbfile/monkeyAdapter.ts'
 import { shouldUseMonkey } from '../src/services/nzbfile/monkeyRouting.ts'
 
-const config = { adapterURL: 'https://monkey.example/', token: 'top-secret' }
+const config = { adapterURL: 'https://monkey.example/base/', token: '  Bearer top-secret  ' }
+const fullLink = 'nzblnk:?h=header&t=Title&p=secret&g=group&d=2026-01-01'
 
 const jsonResponse = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
-test('submits the complete nzblnk in the job payload and authenticates every adapter request', async () => {
+test('submits the complete NZBLNK once to the durable server queue and completes on acceptance', async () => {
   const calls = []
-  const fetcher = async (input, init) => {
-    calls.push({ url: String(input), init })
-    if (calls.length === 1) return jsonResponse({ id: 'job-1' }, 202)
-    if (calls.length === 2) return jsonResponse({ id: 'job-1', state: 'finished', status: 200, result: { file: '../unsafe name.nzb' } })
-    return new Response('<nzb><file /></nzb>', { status: 200 })
-  }
-
-  const result = await fetchMonkeyNzb('nzblnk:?h=header&t=Title&p=secret&g=group&d=2026-01-01', config, {
-    fetch: fetcher,
-    sleep: async () => undefined,
-    now: (() => { let tick = 0; return () => (tick += 1) })(),
+  const result = await enqueueMonkeyNzb(fullLink, config, {
+    fetch: async (input, init) => {
+      calls.push({ url: String(input), init })
+      return jsonResponse({ id: 'queue-1', state: 'queued', accepted: true, duplicate: false }, 202)
+    },
   })
 
-  assert.equal(calls.length, 3)
-  assert.equal(calls[0].url, 'https://monkey.example/api/jobs')
-  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { nzblnk: 'nzblnk:?h=header&t=Title&p=secret&g=group&d=2026-01-01' })
+  assert.deepEqual(result, { id: 'queue-1', state: 'queued', duplicate: false })
+  assert.equal(calls.length, 1, 'acceptance must not poll or fetch an NZB')
+  assert.equal(calls[0].url, 'https://monkey.example/base/api/queue')
+  assert.equal(calls[0].init?.method, 'POST')
+  assert.deepEqual(JSON.parse(String(calls[0].init?.body)), { nzblnk: fullLink })
   assert.equal(new Headers(calls[0].init?.headers).get('Authorization'), 'Bearer top-secret')
-  assert.equal(calls[1].url, 'https://monkey.example/api/jobs?id=job-1')
-  assert.equal(new Headers(calls[1].init?.headers).get('Authorization'), 'Bearer top-secret')
-  assert.equal(new URL(calls[2].url).searchParams.get('file'), '../unsafe name.nzb')
-  assert.equal(new Headers(calls[2].init?.headers).get('Authorization'), 'Bearer top-secret')
-  assert.equal(result.filename, 'unsafe name.nzb')
-  assert.equal(result.nzbText, '<nzb><file /></nzb>')
 })
 
-test('rejects adapter failures and never falls back to a normal search', async () => {
+test('records duplicate durable acceptance without a second request', async () => {
+  let calls = 0
+  const result = await enqueueMonkeyNzb(fullLink, config, {
+    fetch: async () => {
+      calls += 1
+      return jsonResponse({ id: 'queue-1', state: 'queued', accepted: true, duplicate: true }, 202)
+    },
+  })
+
+  assert.equal(calls, 1)
+  assert.equal(result.duplicate, true)
+})
+
+test('trims raw tokens and optionally strips a Bearer prefix', () => {
+  assert.equal(normalizeMonkeyToken(' raw-token '), 'raw-token')
+  assert.equal(normalizeMonkeyToken(' Bearer raw-token '), 'raw-token')
+  assert.equal(normalizeMonkeyToken('bearer\t raw-token'), 'raw-token')
+})
+
+test('reports clear adapter errors and rejects incomplete queue responses', async () => {
   await assert.rejects(
-    () => fetchMonkeyNzb('nzblnk:?h=header&g=group&d=date', config, {
-      fetch: async (_input, init) => init?.method === 'POST'
-        ? jsonResponse({ id: 'job-1' }, 202)
-        : jsonResponse({ id: 'job-1', state: 'running', status: null, result: null }),
-      sleep: async () => undefined,
-      now: (() => { let calls = 0; return () => calls++ === 0 ? 0 : 921_000 })(),
+    () => enqueueMonkeyNzb(fullLink, config, { fetch: async () => jsonResponse({}, 401) }),
+    /rejected the token \(401\)/
+  )
+  await assert.rejects(
+    () => enqueueMonkeyNzb(fullLink, config, { fetch: async () => jsonResponse({}, 429) }),
+    /queue is busy or full \(429\)/
+  )
+  await assert.rejects(
+    () => enqueueMonkeyNzb(fullLink, config, {
+      fetch: async () => jsonResponse({ id: 'queue-1', state: 'queued', accepted: false, duplicate: false }, 202),
     }),
-    /timed out/
+    /did not accept/
   )
 })
-
-test('accepts only safe adapter filenames', () => {
-  assert.equal(safeAdapterFilename('../evil.nzb'), 'evil.nzb')
-  assert.equal(safeAdapterFilename('folder/unsafe name.nzb'), 'unsafe name.nzb')
-  assert.throws(() => safeAdapterFilename('../'), /safe NZB filename/)
-  assert.throws(() => safeAdapterFilename('release.exe'), /\.nzb/)
-})
-
 
 test('does not select Monkey when disabled, preserving normal search behavior', () => {
-  assert.equal(shouldUseMonkey(false, { g: '', d: '' }), false)
-  assert.equal(shouldUseMonkey(true, { g: 'alt.binaries.example', d: '2026-01-01' }), true)
-  assert.throws(() => shouldUseMonkey(true, { g: '', d: '2026-01-01' }), /g and d/)
+  assert.equal(shouldUseMonkey(false), false)
+  assert.equal(shouldUseMonkey(true), true)
 })
 
-test('reports a finished Monkey job error without downloading or searching elsewhere', async () => {
-  let calls = 0
-  await assert.rejects(
-    () => fetchMonkeyNzb('nzblnk:?h=header&g=group&d=date', config, {
-      fetch: async (_input, init) => {
-        calls += 1
-        return init?.method === 'POST'
-          ? jsonResponse({ id: 'job-1' }, 202)
-          : jsonResponse({ id: 'job-1', state: 'finished', status: 422, result: { error: 'unresolvable link' } })
-      },
-      now: () => 0,
-    }),
-    /Monkey job failed: unresolvable link/
-  )
-  assert.equal(calls, 2)
+test('NZBFileObject queue route has no polling, NZB download, validation, or target dispatch after acceptance', async () => {
+  const source = await readFile(new URL('../src/services/nzbfile/nzbFile.class.ts', import.meta.url), 'utf8')
+  const monkeyMethod = source.slice(source.indexOf('private async searchMonkey'), source.indexOf('private async processResult'))
+
+  assert.match(monkeyMethod, /enqueueMonkeyNzb\(this\.nzblnk \|\| '', settings\)/)
+  assert.match(monkeyMethod, /this\.status = 'queued'/)
+  assert.doesNotMatch(monkeyMethod, /processResult|addNzbFile|validate\(|sendToTargets|fetchMonkeyNzb/)
+  assert.match(source, /if \(shouldUseMonkey\(monkeySettings\.enabled\)\) \{\n        await this\.searchMonkey\(monkeySettings\)\n      \} else \{\n        this\.targets/)
 })

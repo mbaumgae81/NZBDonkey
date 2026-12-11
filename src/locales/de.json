@@ -57,7 +57,7 @@
       },
       "monkey": {
         "title": "NZB-Monkey-Adapter",
-        "description": "Vollständige NZBLNK-Links vor den normalen Suchmaschinen über NZB Monkey auflösen. Die Einstellungen bleiben nur auf diesem Gerät.",
+        "description": "Vollständige NZBLNK-Links an die serververwaltete NZB-Monkey-/SABnzbd-Warteschlange übergeben. Fortschritt im Server-Queue-Dashboard prüfen; für diesen Modus muss SABnzbd nicht in NZBDonkey eingerichtet werden. Die Einstellungen bleiben nur auf diesem Gerät.",
         "enabled": "NZB Monkey verwenden",
         "url": "Adapter-URL",
         "token": "Adapter-Token",
@@ -339,6 +339,7 @@
     "status": "Status",
     "searchEngine": "Suchmaschine",
     "initiated": "NZBDonkey gestartet",
+    "queued": "Beim Server eingereiht",
     "searching": "Am Suchen",
     "fetched": "NZB-Datei heruntergeladen",
     "success": "Erfolgreich",
@@ -421,7 +422,9 @@
   "nzbsearch": {
     "searchNzb": "NZB-Datei suchen",
     "success": "die Suche nach Header \"$1\" war erfolgreich",
-    "searching": "Suche nach Header „$1“"
+    "searching": "Suche nach Header „$1“",
+    "monkeyQueued": "Von der NZB-Monkey-Server-Warteschlange angenommen (Status: $1).",
+    "monkeyQueuedDuplicate": "Bereits von der NZB-Monkey-Server-Warteschlange angenommen (Status: $1)."
   },
   "logger": {
     "loadingLogs": "Protokoll wird geladen.",
@@ -460,7 +463,6 @@
     "invalidNzblnkLink": "ungültiger NZBLNK",
     "settingsWereNotPreserved": "Es konnten nicht alle Einstellungen der vorherigen Version migriert werden und es gibt neue Optionen",
     "hostPermissionsRequired": "NZBDonkey benötigt die Berechtigung, auf alle Webseiten zugreifen zu dürfen, um ordnungsgemäss zu funktionieren.",
-    "settingsMigrationError": "die Migration der Einstellungen ist fehlgeschlagen",
-    "monkeyMissingGroupOrDate": "NZB Monkey benötigt die NZBLNK-Parameter g und d; keine normale Suche wurde gestartet."
+    "settingsMigrationError": "die Migration der Einstellungen ist fehlgeschlagen"
   }
 }

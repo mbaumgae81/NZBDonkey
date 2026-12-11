@@ -17,7 +17,7 @@ import { Settings as NZBFileSettings } from '@/services/nzbfile/settings'
 import * as searchengines from '@/services/searchengines'
 import * as nzbFileTargets from '@/services/targets'
 import * as monkey from '@/services/monkey'
-import { fetchMonkeyNzb } from '@/services/nzbfile/monkeyAdapter'
+import { enqueueMonkeyNzb } from '@/services/nzbfile/monkeyAdapter'
 import { shouldUseMonkey } from '@/services/nzbfile/monkeyRouting'
 import { getBasenameFromFilename } from '@/utils/stringUtilities'
 
@@ -123,21 +123,18 @@ export class NZBFileObject {
   async processNzblnk(nzblnk: string, source: string, targets: NZBFileTarget[] = []): Promise<void> {
     try {
       if (!this.status) await this.init()
-      const { h, t, p, g, d } = analyseNzbLink(nzblnk)
+      const { h, t, p } = analyseNzbLink(nzblnk)
       Object.assign(this, { header: h, title: t, password: p, source, nzblnk })
-      this.targets = targets.length > 0 ? targets : await nzbFileTargets.getTargets()
       const monkeySettings = await monkey.getSettings()
-      if (shouldUseMonkey(monkeySettings.enabled, { g, d })) {
+      if (shouldUseMonkey(monkeySettings.enabled)) {
         await this.searchMonkey(monkeySettings)
       } else {
+        this.targets = targets.length > 0 ? targets : await nzbFileTargets.getTargets()
         await this.search()
       }
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
-      const message = error.message === 'Monkey requires NZBLNK parameters g and d'
-        ? i18n.t('errors.monkeyMissingGroupOrDate')
-        : error.message
-      this.error(i18n.t('errors.errorWhileProcessingNzblnk', [message]))
+      this.error(i18n.t('errors.errorWhileProcessingNzblnk', [error.message]))
     }
   }
 
@@ -203,16 +200,16 @@ export class NZBFileObject {
   }
 
   private async searchMonkey(settings: monkey.Settings): Promise<void> {
-    const result = await fetchMonkeyNzb(this.nzblnk || '', settings, {
-      keepAlive: () => browser.runtime.getPlatformInfo(),
-    })
-    await this.addNzbFile(result.nzbText, result.filename, this.source, this.targets)
-    this.searchEngine = 'NZB Monkey'
-    if (this.settings?.fileCheck || this.settings?.segmentCheck) {
-      const validation = await this.validate()
-      if (!validation.complete) throw validation.error
-    }
-    await this.processResult()
+    const accepted = await enqueueMonkeyNzb(this.nzblnk || '', settings)
+    this.searchEngine = 'NZB Monkey queue'
+    this.status = 'queued'
+    this.errorMessage = accepted.duplicate
+      ? i18n.t('nzbsearch.monkeyQueuedDuplicate', [accepted.state])
+      : i18n.t('nzbsearch.monkeyQueued', [accepted.state])
+    await this.log(this)
+    log.info(this.errorMessage)
+    if (!this.isFromArchive) notifications.success(this.errorMessage)
+    this.dispose()
   }
 
   private async processResult(): Promise<void> {
