@@ -56,6 +56,10 @@ export default defineConfig({
   manifest: getManifest,
   vite: () => ({
     plugins: [vitePluginMdToHTML(), toUtf8()],
+    define: {
+      'import.meta.env.WXT_REPOSITORY_NAME': JSON.stringify(process.env.WXT_REPOSITORY_NAME || 'Tensai75/NZBDonkey'),
+      'import.meta.env.WXT_BRANCH_NAME': JSON.stringify(process.env.WXT_BRANCH_NAME || 'master'),
+    },
   }),
   zip: {
     excludeSources: ['icons/**', 'screenshots/**', '*.yml'],
