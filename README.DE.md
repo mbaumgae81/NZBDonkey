@@ -45,3 +45,42 @@ Add-on, um NZB-Dateien automatisch herunterzuladen oder sie an NZBGet, SABnzbd, 
   - Aktivieren/Deaktivieren der NZB-Dateivollständigkeitsprüfung mit separaten Schwellenwerten für Datei- und Segmentvollständigkeit
   - NZB-Suchmaschinen können aus bestehenden Vorlagen oder völlig frei eingerichtet werden
   - und mehr...
+
+## NZB-Monkey-Adapter und Suchverantwortung
+
+NZBDonkey kann einen **vollständigen originalen NZBLNK** (`h`, `g`, `d`, optional `t` und `p`) an einen NZB-Monkey-Adapter übergeben. Die Konfiguration befindet sich unter **Allgemeine Einstellungen → NZB-Monkey-Adapter**:
+
+- Die **Adapter-URL** ist die Basis-URL; NZBDonkey sendet an `<base>/api/queue`.
+- Das **Adapter-Token** wird als `Authorization: Bearer <token>` gesendet. Ein eingefügtes Präfix `Bearer ` wird akzeptiert und vor dem Senden entfernt. Die Erweiterung speichert URL und Token nur im lokalen Browser-Speicher. Dies ist getrennt von der Anmeldung der Adapter-Weboberfläche und vom eigenen API-Key von SABnzbd.
+- Der Adapter muss `POST /api/queue` mit `{ "nzblnk": "..." }` akzeptieren und `202` mit `id`, `state`, `accepted: true` und `duplicate` zurückgeben.
+
+### Einen Modus auswählen
+
+Ist **NZB Monkey verwenden** aktiviert, stehen zwei Modi zur Auswahl:
+
+1. **Direkt mit NZB Monkey einreihen** — Standard- und Kompatibilitätsmodus. Jeder gültige NZBLNK geht direkt an Monkey; Browser-Suchmaschinen, NZB-Prüfung, Browser-Downloads und NZBDonkey-Ziele werden umgangen. Das erhält das Verhalten von Installationen, die bereits vor dieser Einstellung existierten.
+2. **Zuerst aktivierte Suchmaschinen, dann NZB Monkey** — NZBDonkey verwendet zuerst die aktivierten normalen Suchmaschinen in der eingestellten sequentiellen oder parallelen Reihenfolge. Eine gültige NZB aus einer Suchmaschine bleibt browserverwaltet und durchläuft die normale Prüfung, den Dialog und die konfigurierten Ziele. Nur wenn keine aktivierte Suchmaschine eine verwendbare NZB liefert, übergibt NZBDonkey den **unveränderten vollständigen originalen NZBLNK** genau einmal an Monkey. Sind keine Suchmaschinen aktiviert, fällt ein gültiger NZBLNK in diesem Modus ebenfalls auf Monkey zurück.
+
+Ist Monkey deaktiviert, nutzt NZBDonkey immer die normalen Suchmaschinen und sendet kein Ergebnis an Monkey. Abbruch/`AbortError` gilt nicht als leeres Ergebnis und löst keine Monkey-Übergabe aus.
+
+### Queue-Besitz und Fehler
+
+Ein erfolgreiches `202` ist eine dauerhafte Annahme durch die Server-Warteschlange und kein Browser-NZB-Download. Monkey besitzt die anschließende NNTP-Suche und die serverseitig konfigurierte SABnzbd-Zustellung. Für denselben an Monkey übergebenen Link darf kein Browser-SABnzbd-Ziel konfiguriert werden, da sonst doppelte Downloads entstehen können. Die normale NZBDonkey-Zielkette wird nur für browserseitig gefundene NZBs verwendet.
+
+Adapterfehler beenden die Monkey-Route und werden von NZBDonkey angezeigt: `401` Token abgelehnt, `403` verweigert, `404` Queue-Endpunkt fehlt, `429` beschäftigt/voll, `422` NZBLNK abgelehnt, andere HTTP-Status als Fehler der Queue-Anfrage, ungültige `202`-Antworten als Annahmefehler und Zeitüberschreitungen als Timeout. Im Modus Suchmaschinen zuerst gelten normale Suchmaschinenfehler, ungültige Ergebnisse und leere Antworten als keine verwendbare NZB und erlauben den einen Monkey-Fallback; Abbruch bleibt Abbruch.
+
+**Grenzen:** NZBDonkey sendet pro verarbeitetem NZBLNK höchstens eine Monkey-Queue-Anfrage und fragt die Queue nicht ab; eine serverseitig erzeugte NZB wird nicht im Browser heruntergeladen. Aufnahme-Kapazität des Adapters, Such-Timeout, Wiederholungsstrategie, NNTP-Zugang und SABnzbd-Zustellung liegen beim Server. Suchmaschinen zuerst wiederholt fehlgeschlagene Browser-Suchmaschinen nicht mehr als einmal über Monkey und kann einen ungültigen NZBLNK vor der Adapter-Anfrage nicht reparieren.
+
+## Lokaler Build und Standard-Listen
+
+Abhängigkeiten mit `npm ci` (oder beim Aktualisieren mit `npm install`) installieren und anschließend ausführen:
+
+```bash
+npm test
+npm run compile
+npm run build
+```
+
+`npm test` führt die fokussierten Node-Tests aus. `npm run compile` prüft Vue/TypeScript, und `npm run build` erzeugt die Chrome-MV3-Erweiterung unter `dist/chrome-mv3`; für Firefox dient `npm run build:firefox`. Der lokale Build verwendet funktionierende Standard-Listen-URLs für `Tensai75/NZBDonkey` auf dem Branch `master`. Für einen Fork nur mit `WXT_REPOSITORY_NAME=owner/repository` und `WXT_BRANCH_NAME=branch` überschreiben; URLs für Kategorien, Interception-Domains und Suchmaschinen müssen erreichbar bleiben.
+
+Die Erweiterung installiert oder betreibt Monkey nicht: Monkey-Endpunkt/Token, NNTP-Zugangsdaten, Queue-Zustand und SABnzbd-Zustellung bleiben serverseitig. Dieses Repository installiert, lädt oder verändert keine vorhandene Browser-Erweiterung und keinen Produktionsadapter.

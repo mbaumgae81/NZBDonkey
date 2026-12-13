@@ -13,6 +13,10 @@ import nzbLogger from '@/services/logger/nzbLogger'
 
 const settings: Ref<GeneralSettings> = await useGeneralSettings()
 const monkeySettings: Ref<MonkeySettings> = await useMonkeySettings()
+const monkeySearchModeOptions = [
+  { value: 'direct', label: i18n.t('settings.general.monkey.searchMode.direct') },
+  { value: 'search-engines-first', label: i18n.t('settings.general.monkey.searchMode.searchEnginesFirst') },
+]
 
 const logType = ref('')
 
@@ -82,6 +86,15 @@ const confirmDelete = (logType: 'nzb' | 'debug'): void => {
       </div>
       <p class="label-text mb-4">{{ i18n.t('settings.general.monkey.description') }}</p>
       <div class="flex flex-col gap-2">
+        <label for="monkey-search-mode">{{ i18n.t('settings.general.monkey.searchMode.label') }}</label>
+        <Select
+          id="monkey-search-mode"
+          v-model="monkeySettings.searchMode"
+          :options="monkeySearchModeOptions"
+          option-label="label"
+          option-value="value"
+        />
+        <p class="label-text">{{ i18n.t('settings.general.monkey.searchMode.description') }}</p>
         <label for="monkey-url">{{ i18n.t('settings.general.monkey.url') }}</label>
         <InputText id="monkey-url" v-model="monkeySettings.adapterURL" autocomplete="url" placeholder="https://nzb-monkey.example" />
         <label for="monkey-token">{{ i18n.t('settings.general.monkey.token') }}</label>

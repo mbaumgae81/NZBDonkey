@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import test from 'node:test'
 
 import { enqueueMonkeyNzb, normalizeMonkeyToken } from '../src/services/nzbfile/monkeyAdapter.ts'
-import { shouldUseMonkey } from '../src/services/nzbfile/monkeyRouting.ts'
+import { isAbortError, runMonkeySearchRoute, shouldFallbackToMonkey, shouldUseMonkey } from '../src/services/nzbfile/monkeyRouting.ts'
 
 const config = { adapterURL: 'https://monkey.example/base/', token: '  Bearer top-secret  ' }
 const fullLink = 'nzblnk:?h=header&t=Title&p=secret&g=group&d=2026-01-01'
@@ -64,17 +63,79 @@ test('reports clear adapter errors and rejects incomplete queue responses', asyn
   )
 })
 
-test('does not select Monkey when disabled, preserving normal search behavior', () => {
-  assert.equal(shouldUseMonkey(false), false)
-  assert.equal(shouldUseMonkey(true), true)
+test('search-engines-first keeps Monkey idle after a usable browser NZB', async () => {
+  let normalSearches = 0
+  const route = await runMonkeySearchRoute(true, 'search-engines-first', async () => {
+    normalSearches += 1
+    return 'found'
+  }, async () => {
+    throw new Error('Monkey must not run when an engine found an NZB')
+  })
+  assert.equal(route, 'found')
+  assert.equal(normalSearches, 1)
 })
 
-test('NZBFileObject queue route has no polling, NZB download, validation, or target dispatch after acceptance', async () => {
-  const source = await readFile(new URL('../src/services/nzbfile/nzbFile.class.ts', import.meta.url), 'utf8')
-  const monkeyMethod = source.slice(source.indexOf('private async searchMonkey'), source.indexOf('private async processResult'))
+test('search-engines-first queues Monkey exactly once after all enabled engines have no usable NZB', async () => {
+  let normalSearches = 0
+  let monkeyQueues = 0
+  const route = await runMonkeySearchRoute(true, 'search-engines-first', async () => {
+    normalSearches += 1
+    return 'no-results'
+  }, async () => {
+    monkeyQueues += 1
+  })
 
-  assert.match(monkeyMethod, /enqueueMonkeyNzb\(this\.nzblnk \|\| '', settings\)/)
-  assert.match(monkeyMethod, /this\.status = 'queued'/)
-  assert.doesNotMatch(monkeyMethod, /processResult|addNzbFile|validate\(|sendToTargets|fetchMonkeyNzb/)
-  assert.match(source, /if \(shouldUseMonkey\(monkeySettings\.enabled\)\) \{\n        await this\.searchMonkey\(monkeySettings\)\n      \} else \{\n        this\.targets/)
+  assert.equal(route, 'monkey')
+  assert.equal(monkeyQueues, 1)
+})
+
+test('disabled Monkey and direct mode preserve their normal and queue ownership respectively', async () => {
+  let disabledSearches = 0
+  const disabledRoute = await runMonkeySearchRoute(false, 'search-engines-first', async () => {
+    disabledSearches += 1
+    return 'no-results'
+  }, async () => {
+    throw new Error('disabled Monkey must not queue')
+  })
+  let directSearches = 0
+  let directQueues = 0
+  const directRoute = await runMonkeySearchRoute(true, 'direct', async () => {
+    directSearches += 1
+    return 'found'
+  }, async () => {
+    directQueues += 1
+  })
+
+  assert.equal(disabledRoute, 'no-results')
+  assert.equal(disabledSearches, 1)
+  assert.equal(directRoute, 'monkey')
+  assert.equal(directSearches, 0, 'direct mode must bypass browser search engines')
+  assert.equal(directQueues, 1)
+  assert.equal(shouldUseMonkey(true, 'direct'), true)
+  assert.equal(shouldFallbackToMonkey(true, 'search-engines-first'), true)
+})
+
+test('mixed engine failures and no-engine configuration fall back, while cancellation propagates', async () => {
+  const engineOutcomes = [new Error('first engine unavailable'), 'no-results']
+  let queues = 0
+  const normalSearch = async () => {
+    for (const outcome of engineOutcomes) {
+      if (outcome instanceof Error) continue
+      if (outcome === 'found') return 'found'
+    }
+    return 'no-results'
+  }
+  const mixedRoute = await runMonkeySearchRoute(true, 'search-engines-first', normalSearch, async () => { queues += 1 })
+  const noEngineRoute = await runMonkeySearchRoute(true, 'search-engines-first', async () => 'no-engines', async () => { queues += 1 })
+  const abort = new DOMException('cancelled', 'AbortError')
+
+  assert.equal(mixedRoute, 'monkey')
+  assert.equal(noEngineRoute, 'monkey')
+  assert.equal(queues, 2)
+  assert.equal(isAbortError(abort), true)
+  await assert.rejects(
+    () => runMonkeySearchRoute(true, 'search-engines-first', async () => { throw abort }, async () => { queues += 1 }),
+    (error) => error === abort
+  )
+  assert.equal(queues, 2, 'cancellation must not queue Monkey')
 })

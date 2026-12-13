@@ -61,7 +61,13 @@
         "enabled": "NZB Monkey verwenden",
         "url": "Adapter-URL",
         "token": "Adapter-Token",
-        "tokenPlaceholder": "Bearer-Token (nur lokal gespeichert)"
+        "tokenPlaceholder": "Bearer-Token (nur lokal gespeichert)",
+        "searchMode": {
+          "label": "NZBLNK-Verarbeitung",
+          "description": "Direkt übergibt jeden gültigen NZBLNK sofort an die Server-Warteschlange. Suchmaschinen zuerst verwendet die aktivierten NZBDonkey-Suchmaschinen und übergibt den ursprünglichen vollständigen NZBLNK nur dann an NZB Monkey, wenn keine eine verwendbare NZB liefert.",
+          "direct": "Direkt mit NZB Monkey einreihen",
+          "searchEnginesFirst": "Zuerst aktivierte Suchmaschinen, dann NZB Monkey"
+        }
       }
     },
     "nzbFileTargets": {

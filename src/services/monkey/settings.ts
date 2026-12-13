@@ -5,14 +5,19 @@ import log from '@/services/logger/debugLogger'
 
 export const name = 'monkeySettings'
 
+export type SearchMode = 'direct' | 'search-engines-first'
+
 export type Settings = {
   enabled: boolean
+  /** Direct preserves the original server-owned queue behavior for existing installs. */
+  searchMode: SearchMode
   adapterURL: string
   token: string
 }
 
 export const defaultSettings: Settings = {
   enabled: false,
+  searchMode: 'direct',
   adapterURL: '',
   token: '',
 }

@@ -18,7 +18,7 @@ import * as searchengines from '@/services/searchengines'
 import * as nzbFileTargets from '@/services/targets'
 import * as monkey from '@/services/monkey'
 import { enqueueMonkeyNzb } from '@/services/nzbfile/monkeyAdapter'
-import { shouldUseMonkey } from '@/services/nzbfile/monkeyRouting'
+import { isAbortError, runMonkeySearchRoute } from '@/services/nzbfile/monkeyRouting'
 import { getBasenameFromFilename } from '@/utils/stringUtilities'
 
 export type NZBFileTarget = nzbFileTargets.TargetSettings & {
@@ -126,76 +126,82 @@ export class NZBFileObject {
       const { h, t, p } = analyseNzbLink(nzblnk)
       Object.assign(this, { header: h, title: t, password: p, source, nzblnk })
       const monkeySettings = await monkey.getSettings()
-      if (shouldUseMonkey(monkeySettings.enabled)) {
-        await this.searchMonkey(monkeySettings)
-      } else {
-        this.targets = targets.length > 0 ? targets : await nzbFileTargets.getTargets()
-        await this.search()
-      }
-    } catch (e) {
-      const error = e instanceof Error ? e : new Error(String(e))
-      this.error(i18n.t('errors.errorWhileProcessingNzblnk', [error.message]))
-    }
-  }
-
-  private async search(): Promise<void> {
-    try {
-      if (!this.status) await this.init()
-      const searchEnginesSettings = await searchengines.getSettings()
-      const engines = searchEnginesSettings.engines.filter((engine) => engine.isActive)
-      if (engines.length === 0) {
+      const searchOutcome = await runMonkeySearchRoute(
+        monkeySettings.enabled,
+        monkeySettings.searchMode,
+        async () => {
+          this.targets = targets.length > 0 ? targets : await nzbFileTargets.getTargets()
+          return await this.search()
+        },
+        async () => await this.searchMonkey(monkeySettings)
+      )
+      if (searchOutcome === 'monkey' || searchOutcome === 'found') return
+      if (searchOutcome === 'no-engines') {
         browser.tabs.create({ url: browser.runtime.getURL('/nzbdonkey.html#NOACTIVEENGINE' as PublicPath) })
         throw new Error(i18n.t('errors.noActiveSearchEngines'))
-      }
-      notifications.info(i18n.t('nzbsearch.searching', [this.header]))
-      const searches = []
-      for (const engine of engines) {
-        const f = async (): Promise<{ nzbFile: NZBObject; engine: string }> => {
-          try {
-            const nzbFile = await searchengines[engine.type].getNZB(this.header, engine)
-            if (!this.settings) this.settings = await nzbfile.getSettings()
-            if (this.settings.fileCheck || this.settings.segmentCheck) {
-              const validation = await this.validate(nzbFile)
-              if (!validation.complete) throw validation.error
-            }
-            return { nzbFile, engine: engine.name }
-          } catch (e) {
-            const error = e instanceof Error ? e : new Error(String(e))
-            log.warn(`the result from "${engine.name}" was rejected for the following reason: ${error.message}`)
-            throw error
-          }
-        }
-        searches.push(f)
-      }
-      switch (searchEnginesSettings.searchOrder) {
-        case 'sequential':
-          for (const search of searches) {
-            try {
-              const result = await search()
-              this.nzbFile = result.nzbFile
-              this.searchEngine = result.engine
-              await this.processResult()
-              return
-            } catch {
-              // void
-            }
-          }
-          break
-        case 'parallel':
-          try {
-            const result = await Promise.any(searches.map(async (search) => await search()))
-            this.nzbFile = result.nzbFile
-            this.searchEngine = result.engine
-            await this.processResult()
-            return
-          } catch {
-            // void
-          }
       }
       throw new Error(i18n.t('errors.noSearchResults'))
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
-      this.error(i18n.t('errors.errorWhileSearching', [this.header, error.message]))
+      if (isAbortError(error)) throw error
+      this.error(i18n.t('errors.errorWhileProcessingNzblnk', [error.message]))
+    }
+  }
+
+  /** A rejected engine result means no usable NZB; an aborted request remains cancellation. */
+  private async search(): Promise<'found' | 'no-engines' | 'no-results'> {
+    if (!this.status) await this.init()
+    const searchEnginesSettings = await searchengines.getSettings()
+    const engines = searchEnginesSettings.engines.filter((engine) => engine.isActive)
+    if (engines.length === 0) return 'no-engines'
+
+    notifications.info(i18n.t('nzbsearch.searching', [this.header]))
+    const searches = engines.map((engine) => async (): Promise<{ nzbFile: NZBObject; engine: string }> => {
+      try {
+        const nzbFile = await searchengines[engine.type].getNZB(this.header, engine)
+        if (!this.settings) this.settings = await nzbfile.getSettings()
+        if (this.settings.fileCheck || this.settings.segmentCheck) {
+          const validation = await this.validate(nzbFile)
+          if (!validation.complete) throw validation.error
+        }
+        return { nzbFile, engine: engine.name }
+      } catch (e) {
+        if (isAbortError(e)) throw e
+        const error = e instanceof Error ? e : new Error(String(e))
+        log.warn(`the result from "${engine.name}" was rejected for the following reason: ${error.message}`)
+        throw error
+      }
+    })
+
+    try {
+      let result: { nzbFile: NZBObject; engine: string }
+      if (searchEnginesSettings.searchOrder === 'sequential') {
+        let lastError: unknown
+        for (const search of searches) {
+          try {
+            result = await search()
+            this.nzbFile = result.nzbFile
+            this.searchEngine = result.engine
+            await this.processResult()
+            return 'found'
+          } catch (e) {
+            if (isAbortError(e)) throw e
+            lastError = e
+          }
+        }
+        void lastError
+        return 'no-results'
+      }
+
+      result = await Promise.any(searches.map(async (search) => await search()))
+      this.nzbFile = result.nzbFile
+      this.searchEngine = result.engine
+      await this.processResult()
+      return 'found'
+    } catch (e) {
+      if (isAbortError(e)) throw e
+      if (e instanceof AggregateError && e.errors.some(isAbortError)) throw e.errors.find(isAbortError)
+      return 'no-results'
     }
   }
 
