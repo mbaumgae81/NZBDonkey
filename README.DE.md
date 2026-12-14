@@ -10,11 +10,15 @@
 
 ### Die ultimative NZB-Datei-Downloader-Erweiterung für Chrome und Firefox
 
-## Download
+## Dieser eigenständige Fork
 
-[![Chrome Webstore](https://img.shields.io/chrome-web-store/v/edkhpdceeinkcacjdgebjehipmnbomce?style=for-the-badge&logo=googlechrome&label=Chrome%20Webstore)](https://chrome.google.com/webstore/detail/nzbdonkey/edkhpdceeinkcacjdgebjehipmnbomce)
+Dies ist ein eigenständiger Fork, der von **mbaumgae81** gepflegt wird, von [Tensai75/NZBDonkey](https://github.com/Tensai75/NZBDonkey), dessen ursprünglicher Autor **Tensai75** ist. Er behält Namen, Copyright- und MIT-Lizenzhinweise des Upstreams bei und ergänzt das unten beschriebene Routing für den NZB-Monkey-Adapter. Fork-Release **1.8.1 Monkey Fork 1** hat die numerische Manifest-Version `1.8.1`; die Upstream-Basis ist `v1.8.0` mit zusätzlichen Fork-Commits. Er ist kein offizielles Upstream-, Chrome-Web-Store-, Firefox-Add-ons- oder Auto-Update-Release.
 
-[![Firefox Webstore](https://img.shields.io/amo/v/nzbdonkey?style=for-the-badge&logo=firefox&label=Mozilla%20Webstore)](https://addons.mozilla.org/de/firefox/addon/nzbdonkey/)
+## Download und manuelle Installation
+
+Die gebaute `NZBDonkey-Monkey-Fork-v1.8.1-chrome.zip` aus dem GitHub-Release dieses Forks herunterladen und mit der beigefügten `SHA256SUMS` prüfen. Das ZIP enthält eine vorgebaute, entpackt zu ladende Chrome/Brave-MV3-Erweiterung; es ist kein npm-Paket und wird nicht über einen Extension-Store installiert.
+
+Die vollständige deutsche Anleitung für Brave/Chrome und die NZB-Monkey-Konfiguration liegt im Release-Asset `INSTALLATION-DE.txt`.
 
 ## Unterstützte Zielanwendungen
 

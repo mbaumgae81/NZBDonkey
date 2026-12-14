@@ -1,7 +1,7 @@
 {
   "extension": {
-    "name": "NZBDonkey",
-    "description": "Das ultimative NZB-Datei Download-Tool!"
+    "name": "NZBDonkey – Monkey Fork",
+    "description": "Eigenständiger NZB-Monkey-Integrations-Fork von NZBDonkey durch Tensai75."
   },
   "menu": {
     "settings": {

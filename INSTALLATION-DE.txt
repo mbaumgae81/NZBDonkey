@@ -1,0 +1,71 @@
+NZBDonkey – Brave/Chrome-Installation (eigenständiger Fork)
+===========================================================
+
+Dieses Release ist der von mbaumgae81 gepflegte, eigenständige Fork von
+Tensai75/NZBDonkey (ursprünglicher Autor: Tensai75). Fork-Version: 1.8.1 Monkey
+Fork 1; numerische Manifest-Version: 1.8.1; Upstream-Basis: v1.8.0 plus
+Fork-Commits. Es ist kein signiertes Store-Paket und bietet weder automatische
+Updates noch eine Installation über npm.
+
+1. ZIP prüfen und dauerhaft entpacken
+-------------------------------------
+1. Optional die SHA-256-Prüfsumme gegen die Release-Datei SHA256SUMS prüfen.
+2. NZBDonkey-Monkey-Fork-v1.8.1-chrome.zip in einen dauerhaften Ordner entpacken, zum
+   Beispiel in ~/Erweiterungen/NZBDonkey-v1.8.1.
+3. Den Ordner nicht löschen, verschieben oder als temporäres Download-Verzeichnis
+   verwenden. Der Browser lädt die Erweiterung aus diesem Ordner.
+
+Die ausgewählte Ordner-Ebene muss direkt die Datei manifest.json enthalten.
+Nicht die ZIP-Datei und nicht manifest.json selbst auswählen.
+
+2. Brave
+--------
+1. brave://extensions öffnen.
+2. Rechts oben den Entwicklermodus einschalten.
+3. „Entpackte Erweiterung laden“ wählen.
+4. Den in Schritt 1 entpackten Ordner mit manifest.json auswählen.
+5. Falls die ursprüngliche NZBDonkey-Erweiterung bereits installiert ist, diese
+   deaktivieren. Zwei aktive Instanzen können Links doppelt abfangen.
+
+3. Google Chrome
+----------------
+1. chrome://extensions öffnen.
+2. Rechts oben den Entwicklermodus einschalten.
+3. „Entpackte Erweiterung laden“ wählen.
+4. Den in Schritt 1 entpackten Ordner mit manifest.json auswählen.
+5. Eine eventuell vorhandene ursprüngliche NZBDonkey-Erweiterung deaktivieren,
+   damit keine doppelte Verarbeitung erfolgt.
+
+Aktualisierung: Neue Release-ZIP in denselben dauerhaften Ordner entpacken und
+auf der Erweiterungsseite „Neu laden“ klicken. Die Erweiterung nicht entfernen,
+wenn lokale Einstellungen erhalten bleiben sollen.
+
+4. NZB-Monkey-Adapter konfigurieren
+-----------------------------------
+In NZBDonkey zu Allgemeine Einstellungen → NZB-Monkey-Adapter wechseln:
+
+- Adapter-URL: Basis-URL des NZB-Monkey-Adapters. NZBDonkey verwendet
+  <Basis-URL>/api/queue.
+- Adapter-Token: Monkey-API-Token ohne erforderliches „Bearer “-Präfix
+  einfügen (ein vorhandenes Präfix wird akzeptiert). Dieses Token ist getrennt
+  von der Web-UI-Anmeldung des Adapters und von einem SABnzbd-API-Key.
+- „NZB Monkey verwenden“ aktivieren.
+
+Es gibt zwei Betriebsarten:
+
+- Direkt mit NZB Monkey einreihen: Kompatibilitätsmodus. Jeder gültige NZBLNK
+  wird direkt serverseitig eingereiht. Browser-Suchmaschinen, Browser-Download
+  und NZBDonkey-Ziele werden dafür übersprungen.
+- Zuerst aktivierte Suchmaschinen, dann NZB Monkey: Normale aktivierte
+  Suchmaschinen werden zuerst verwendet. Liefert keine davon eine nutzbare NZB,
+  wird der unveränderte vollständige NZBLNK genau einmal an Monkey übergeben.
+  Eine im Browser gefundene NZB bleibt in der normalen Browser-Zielkette.
+
+Ein erfolgreicher 202-Status bedeutet nur, dass Monkey die Server-Warteschlange
+angenommen hat. Bei einer an Monkey übergebenen Anfrage kein zusätzliches
+Browser-SABnzbd-Ziel für denselben Link konfigurieren: Das kann doppelte
+Downloads erzeugen.
+
+Dieses Release installiert oder betreibt keinen Monkey-Server. Adapter-URL,
+Token, NNTP-Zugangsdaten, Warteschlange und SABnzbd-Zustellung bleiben
+serverseitig konfiguriert.
