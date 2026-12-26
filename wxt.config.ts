@@ -12,6 +12,7 @@ const getManifest: (env: ConfigEnv) => Partial<Browser.runtime.Manifest> = (env)
     version_name: '1.8.1 Monkey Fork 1',
     default_locale: 'en',
     permissions: [
+      'cookies',
       'storage',
       'scripting',
       'notifications',
@@ -24,7 +25,14 @@ const getManifest: (env: ConfigEnv) => Partial<Browser.runtime.Manifest> = (env)
     host_permissions: ['<all_urls>'],
     web_accessible_resources: [
       {
-        resources: ['/libarchive.wasm', '/fetchListener.js', '/clickListener.js', '/icon/*', '/img/*', '/assets/style.css'],
+        resources: [
+          '/libarchive.wasm',
+          '/fetchListener.js',
+          '/clickListener.js',
+          '/icon/*',
+          '/img/*',
+          '/assets/style.css',
+        ],
         matches: ['<all_urls>'],
       },
     ],
@@ -33,6 +41,7 @@ const getManifest: (env: ConfigEnv) => Partial<Browser.runtime.Manifest> = (env)
     },
   }
   if (env.browser === 'firefox') {
+    manifest.permissions?.push('webRequestBlocking')
     manifest.browser_specific_settings = {
       gecko: {
         id: '{dd77cf0b-b93f-4e9f-8006-b642c02219db}',
