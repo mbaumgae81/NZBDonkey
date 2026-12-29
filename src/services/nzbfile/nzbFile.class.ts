@@ -10,15 +10,15 @@ import { handleError } from '@/services/interception'
 import log from '@/services/logger/debugLogger'
 import { NZBStatus, TargetStatus } from '@/services/logger/loggerDB'
 import nzbLog from '@/services/logger/nzbLogger'
+import * as monkey from '@/services/monkey'
 import notifications from '@/services/notifications'
 import * as nzbfile from '@/services/nzbfile'
+import { enqueueMonkeyNzb } from '@/services/nzbfile/monkeyAdapter'
+import { isAbortError, runMonkeySearchRoute } from '@/services/nzbfile/monkeyRouting'
 import { NZBObject, NZB_FILE_HEADER, nzbObjectToText, textToNzbObject } from '@/services/nzbfile/nzbObject'
 import { Settings as NZBFileSettings } from '@/services/nzbfile/settings'
 import * as searchengines from '@/services/searchengines'
 import * as nzbFileTargets from '@/services/targets'
-import * as monkey from '@/services/monkey'
-import { enqueueMonkeyNzb } from '@/services/nzbfile/monkeyAdapter'
-import { isAbortError, runMonkeySearchRoute } from '@/services/nzbfile/monkeyRouting'
 import { getBasenameFromFilename } from '@/utils/stringUtilities'
 
 export type NZBFileTarget = nzbFileTargets.TargetSettings & {
@@ -158,7 +158,11 @@ export class NZBFileObject {
     notifications.info(i18n.t('nzbsearch.searching', [this.header]))
     const searches = engines.map((engine) => async (): Promise<{ nzbFile: NZBObject; engine: string }> => {
       try {
-        const nzbFile = await searchengines[engine.type].getNZB(this.header, engine)
+        const metadata = this.nzblnk ? analyseNzbLink(this.nzblnk) : { g: '', d: '' }
+        const nzbFile =
+          engine.type === 'nzbKingEngine'
+            ? await searchengines.nzbKingEngine.getNZB(this.header, engine, { group: metadata.g, date: metadata.d })
+            : await searchengines[engine.type].getNZB(this.header, engine)
         if (!this.settings) this.settings = await nzbfile.getSettings()
         if (this.settings.fileCheck || this.settings.segmentCheck) {
           const validation = await this.validate(nzbFile)

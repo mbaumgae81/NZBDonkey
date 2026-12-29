@@ -1,5 +1,13 @@
 # NZBDonkey – Monkey Fork
 
+## Neu in 1.9.2 (Monkey Fork 3)
+
+NZBKing verwendet jetzt `https://www.nzbking.com/search/`, auch bei bereits gespeicherten alten Suchvorlagen. Gruppe `g` wird als `gr` übertragen; Datum `d` (Unix-Sekunden) wird zum UTC-Kalendertag und als `from` und `to` gesendet. Ohne gültiges Datum entfällt der Datumsfilter. Gibt es keine passenden Trefferblöcke, wird einmal ohne Gruppen-/Datumsfilter gesucht, bevor der vorhandene Monkey-Fallback greift. Poster wird nicht erfunden: NZBLNK enthält dafür kein eigenes Feld. Archivpasswort und Titel werden nicht als Suchfilter übermittelt.
+
+Die Parameter stammen aus der vom Nutzer beobachteten Website-Anfrage. Ein echter Konto-Suchtest bleibt offen; der direkte serverseitige Abruf von `/search/` lieferte HTTP 403. Automatisierte Tests prüfen Metadatenübergabe und Retry-Verhalten isoliert.
+
+Aktuelles Paket: **[Release 1.9.2 Monkey Fork 3](https://github.com/mbaumgae81/NZBDonkey/releases/tag/v1.9.2-monkey-fork.3)**. Das ZIP `NZBDonkey-Monkey-Fork-v1.9.2-chrome.zip` im bestehenden Erweiterungsordner entpacken/ersetzen und die Erweiterung neu laden. Einstellungen bleiben erhalten; ein erneutes Anlegen des bereits authentifizierten NZBKing-Eintrags ist für dieses Update nicht erforderlich.
+
 Deutschsprachiger, eigenständiger Fork von [Tensai75/NZBDonkey](https://github.com/Tensai75/NZBDonkey). **Ursprünglicher Autor: Tensai75.** Namen, Copyright-Hinweise und MIT-Lizenz des Upstreams bleiben erhalten. Der Fork wird von **mbaumgae81** gepflegt und ist kein offizielles Release von Tensai75, Chrome Web Store oder Firefox Add-ons.
 
 ## Was dieser Fork zusätzlich kann

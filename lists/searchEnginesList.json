@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "data": [
     {
       "type": "defaultEngine",
@@ -72,7 +72,7 @@
       "settings": {
         "username": "",
         "password": "",
-        "searchURL": "https://nzbking.com/?q=%s",
+        "searchURL": "https://www.nzbking.com/search/?q=%s",
         "responseType": "html",
         "searchPattern": "href=\"\\/details:(.*?)\\/\"",
         "searchGroup": 1,

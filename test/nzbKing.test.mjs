@@ -119,3 +119,26 @@ test('default list exposes NZBKing credentials and cookie logs do not include va
   const source = await readFile('src/services/searchengines/functions.ts', 'utf8')
   assert.doesNotMatch(source, /log\.[a-z]+\([^\n]*\$\{cookieString\}/)
 })
+
+
+test('NZBKing overrides legacy URL and retries without filters only after empty results', async () => {
+  setup()
+  state.authenticated = true
+  let parses = 0
+  state.process = async () => {
+    if (++parses === 1) throw new Error('no results from search engine "NZBKing"')
+    return { example: 'parsed NZB' }
+  }
+  try {
+    await loaded.getNZB('example-header', engine, { group: 'alt.binaries.test', date: '1795944868' })
+    assert.equal(state.searches.length, 2)
+    const first = new URL(state.searches[0][2].settings.searchURL)
+    assert.equal(first.pathname, '/search/')
+    assert.equal(first.searchParams.get('gr'), 'alt.binaries.test')
+    assert.ok(first.searchParams.get('from'))
+    const second = new URL(state.searches[1][2].settings.searchURL)
+    assert.equal(second.searchParams.has('gr'), false)
+    assert.equal(second.searchParams.has('from'), false)
+    assert.equal(state.removed, 1)
+  } finally { globalThis.fetch = originalFetch }
+})

@@ -4,6 +4,7 @@ import { processHtmlResponse } from '../defaultEngine/functions'
 import { registerCookieRule, removeCookieRule, removeCookies, search, setURL } from '../functions'
 import { SearchEngine } from '../settings'
 
+import { buildNzbKingSearchURL, type SearchContext } from './query'
 import { Settings } from './settings'
 
 import { i18n } from '#i18n'
@@ -40,8 +41,16 @@ export const testEngine = async (header: string, settings: SearchEngine): Promis
   return getNZB(header, settings)
 }
 
-export const getNZB = async (header: string, settings: SearchEngine): Promise<NZBObject> => {
-  const engine = settings as EngineWithSettings
+export const getNZB = async (
+  header: string,
+  settings: SearchEngine,
+  context: SearchContext = {}
+): Promise<NZBObject> => {
+  // Override legacy saved URLs too, not only newly added templates.
+  const engine = {
+    ...settings,
+    settings: { ...settings.settings, searchURL: buildNzbKingSearchURL(context) },
+  } as EngineWithSettings
   const domain = getBaseDomainFromURL(engine.settings.searchURL)
   if (!(await checkNzbKingCookie())) {
     await nzbkingSignin(engine.settings.username, engine.settings.password)
@@ -54,6 +63,12 @@ export const getNZB = async (header: string, settings: SearchEngine): Promise<NZ
       nzb = await processHtmlResponse(response, engine)
     } catch (e) {
       const error = e instanceof Error ? e : new Error(String(e))
+      if ((context.group || context.date) && /no results|no NZB file ID/.test(error.message)) {
+        log.info('NZBKing: no filtered matches; retrying the header without group/date filters')
+        const fallback = { ...engine, settings: { ...engine.settings, searchURL: buildNzbKingSearchURL() } }
+        const unfiltered = await search(header, setURL(OPTIONS, fallback.settings.searchURL, header), fallback)
+        return await processHtmlResponse(unfiltered, fallback)
+      }
       if (/\b429\b/.test(error.message)) {
         log.error(`Rate limited by NZBKing: ${error.message}`)
         notifications.error(i18n.t('errors.searchEngineRateLimited', [engine.name]))
