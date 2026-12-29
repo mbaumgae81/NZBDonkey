@@ -9,7 +9,7 @@ const getManifest: (env: ConfigEnv) => Partial<Browser.runtime.Manifest> = (env)
   const manifest: Partial<Browser.runtime.Manifest> = {
     name: '__MSG_extension_name__',
     description: '__MSG_extension_description__',
-    version_name: '1.8.1 Monkey Fork 1',
+    version_name: '1.9.1 Monkey Fork 2',
     default_locale: 'en',
     permissions: [
       'cookies',

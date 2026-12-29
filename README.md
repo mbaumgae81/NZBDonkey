@@ -10,12 +10,25 @@ Die genaue Gegenüberstellung zum Original, Ablauf, Fehler- und Abbruchverhalten
 
 ## Installation (Brave/Chrome)
 
-1. Das Asset `NZBDonkey-Monkey-Fork-v1.8.1-chrome.zip` aus [Release v1.8.1-monkey-fork.1](https://github.com/mbaumgae81/NZBDonkey/releases/tag/v1.8.1-monkey-fork.1) herunterladen und optional mit `SHA256SUMS` prüfen.
+1. Das Asset `NZBDonkey-Monkey-Fork-v1.9.1-chrome.zip` aus [Release v1.9.1-monkey-fork.2](https://github.com/mbaumgae81/NZBDonkey/releases/tag/v1.9.1-monkey-fork.2) herunterladen und optional mit `SHA256SUMS` prüfen.
 2. ZIP in einen dauerhaften Ordner entpacken. **Nicht** das ZIP, sondern den entpackten Ordner mit `manifest.json` verwenden.
 3. `brave://extensions` (oder `chrome://extensions`) öffnen, oben rechts den Entwicklermodus einschalten und **Entpackte Erweiterung laden** wählen.
 4. Den entpackten Ordner auswählen. Die originale NZBDonkey-Erweiterung deaktivieren, damit Links nicht doppelt verarbeitet werden.
 
 Das Release ist eine vorgebaute, manuell zu ladende MV3-Erweiterung: kein npm-Paket, kein Store-Signing und kein automatisches Update. Für ein Update Dateien im **gleichen** entpackten Ordner ersetzen und die vorhandene Erweiterung neu laden; nicht entfernen, damit ihre lokale Identität und Einstellungen erhalten bleiben.
+
+## NZBKing mit Benutzerkonto (ab 1.9.1)
+
+Die Anmeldung aus Upstream-Commit `b52eaf6` von Tensai75 ist übernommen. NZBKing verwendet ein Web-Login mit CSRF-Token (`GET /signin.html`, `POST /signin/`) und Sitzungscookies, keinen hier verifizierten Newznab-API-Key.
+
+1. Ein NZBKing-Konto auf der Website anlegen bzw. vorhandene Zugangsdaten bereithalten.
+2. Nach dem Update wird der alte Eintrag **NZBKing** entfernt. Unter **Suchmaschinen** die aktuelle NZBKing-Vorlage erneut hinzufügen; bei einer veralteten Vorlagenliste zuerst deren Aktualisierung auslösen.
+3. NZBKing-Benutzernamen und Passwort eintragen, speichern und die Suchmaschine testen. Diese Daten gehören zur Erweiterung, nicht zum Monkey-Adapter oder zu Eweka/SABnzbd.
+4. Soll NZBKing vor Monkey suchen, unter dem Monkey-Adapter **Zuerst aktivierte Suchmaschinen, dann NZB Monkey** auswählen. Im Direktmodus werden Browser-Suchmaschinen weiterhin übersprungen.
+
+Die Erweiterung benötigt neu die Berechtigung **Cookies**, um die Anmeldung zu verwenden. Zugangsdaten liegen in den lokalen Erweiterungseinstellungen; sie sind nicht zusätzlich verschlüsselt. Einstellungs-Exporte entsprechend vertraulich behandeln. Sitzungscookie-Werte werden nicht ins Debug-Log geschrieben.
+
+**Prüfstand:** Loginformular und Feldnamen wurden live geprüft; automatisierte Tests prüfen Anmeldung, Fehler und Cookie-Regel-Aufräumen mit isolierten Testantworten. Eine erfolgreiche echte Anmeldung und ein vollständiger NZBKing-Such-/Downloaddurchlauf sind ohne bereitgestelltes Konto nicht verifiziert. Die Monkey-Routingtests bleiben erhalten. Bestehende npm-Audit-Funde der Abhängigkeiten wurden nicht pauschal durch potenziell inkompatible Major-Updates verändert.
 
 ## Adapter einrichten
 

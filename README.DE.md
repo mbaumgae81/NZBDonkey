@@ -12,13 +12,17 @@
 
 ## Dieser eigenständige Fork
 
-Dies ist ein eigenständiger Fork, der von **mbaumgae81** gepflegt wird, von [Tensai75/NZBDonkey](https://github.com/Tensai75/NZBDonkey), dessen ursprünglicher Autor **Tensai75** ist. Er behält Namen, Copyright- und MIT-Lizenzhinweise des Upstreams bei und ergänzt das unten beschriebene Routing für den NZB-Monkey-Adapter. Fork-Release **1.8.1 Monkey Fork 1** hat die numerische Manifest-Version `1.8.1`; die Upstream-Basis ist `v1.8.0` mit zusätzlichen Fork-Commits. Er ist kein offizielles Upstream-, Chrome-Web-Store-, Firefox-Add-ons- oder Auto-Update-Release.
+Dies ist ein eigenständiger Fork, der von **mbaumgae81** gepflegt wird, von [Tensai75/NZBDonkey](https://github.com/Tensai75/NZBDonkey), dessen ursprünglicher Autor **Tensai75** ist. Er behält Namen, Copyright- und MIT-Lizenzhinweise des Upstreams bei und ergänzt das unten beschriebene Routing für den NZB-Monkey-Adapter. Fork-Release **1.9.1 Monkey Fork 2** hat die numerische Manifest-Version `1.9.1`; die Upstream-Basis ist `v1.8.0` mit zusätzlichen Fork-Commits und der NZBKing-Anmeldung aus Upstream-Commit `b52eaf6` (v1.9.0). Er ist kein offizielles Upstream-, Chrome-Web-Store-, Firefox-Add-ons- oder Auto-Update-Release.
 
 ## Download und manuelle Installation
 
-Die gebaute `NZBDonkey-Monkey-Fork-v1.8.1-chrome.zip` aus dem GitHub-Release dieses Forks herunterladen und mit der beigefügten `SHA256SUMS` prüfen. Das ZIP enthält eine vorgebaute, entpackt zu ladende Chrome/Brave-MV3-Erweiterung; es ist kein npm-Paket und wird nicht über einen Extension-Store installiert.
+Die gebaute `NZBDonkey-Monkey-Fork-v1.9.1-chrome.zip` aus dem GitHub-Release dieses Forks herunterladen und mit der beigefügten `SHA256SUMS` prüfen. Das ZIP enthält eine vorgebaute, entpackt zu ladende Chrome/Brave-MV3-Erweiterung; es ist kein npm-Paket und wird nicht über einen Extension-Store installiert.
 
 Die vollständige deutsche Anleitung für Brave/Chrome und die NZB-Monkey-Konfiguration liegt im Release-Asset `INSTALLATION-DE.txt`.
+
+## NZBKing-Anmeldung
+
+Ab Fork-Version 1.9.1 wird die authentifizierte NZBKing-Suchmaschine aus Upstream unterstützt. Nach dem Update den entfernten alten NZBKing-Eintrag aus der aktuellen Vorlage neu hinzufügen und dort NZBKing-Benutzernamen und Passwort speichern. Die Erweiterung benötigt dafür die zusätzliche Cookie-Berechtigung. Vollständige Einrichtung, Speicherungshinweise und Prüfgrenzen stehen im [Haupt-README](README.md#nzbking-mit-benutzerkonto-ab-191). Ein echter Konto-Login und Such-/Downloaddurchlauf sind noch nicht verifiziert.
 
 ## Unterstützte Zielanwendungen
 

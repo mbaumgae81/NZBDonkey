@@ -77,7 +77,7 @@ const engine = defineModel('settings') as Ref<
         class="w-full"
         size="small"
         autocomplete="off"
-        type="text"
+        type="password"
       />
       <Message v-if="$field?.invalid" severity="error" size="small" variant="simple" class="flex-auto">{{
         $field.error?.message

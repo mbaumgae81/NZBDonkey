@@ -72,7 +72,7 @@ const nzbkingSignin = async (user: string, password: string): Promise<boolean> =
   const signinApiUrl = `${baseUrl}/signin/`
 
   // Fetch the sign-in HTML page to extract the CSRF token
-  const pageResponse = await fetch(signinPageUrl)
+  const pageResponse = await fetch(signinPageUrl, { credentials: 'include' })
   if (!pageResponse.ok) {
     throw new Error(`Failed to load sign-in page (HTTP ${pageResponse.status})`)
   }

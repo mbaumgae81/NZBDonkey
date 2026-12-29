@@ -92,7 +92,7 @@ export const registerCookieRule = async (domain: string): Promise<void> => {
 
   // Format them into a single string: "name1=value1; name2=value2"
   const cookieString = cookies.map((c) => `${c.name}=${c.value}`).join('; ')
-  log.info(`registering cookie rule with value: ${cookieString}`)
+  log.info(`registering cookie rule for ${domain} (${cookies.length} cookies)`)
 
   // Register the new dynamic rule to inject the Cookie header
   await browser.declarativeNetRequest.updateSessionRules({
@@ -112,6 +112,7 @@ export const registerCookieRule = async (domain: string): Promise<void> => {
         },
         condition: {
           urlFilter: '||nzbking.com',
+          initiatorDomains: [browser.runtime.id],
           resourceTypes: ['xmlhttprequest'],
         },
       },
